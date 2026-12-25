@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas-bg: #E2E3F0;
+  --surface-bg: #F6F7FB;
+  --card-bg: #FFFFFF;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(79, 70, 229, 0.22);
+  --scrollbar-thumb-hover: rgba(79, 70, 229, 0.45);
+}
+
+html.dark {
+  --canvas-bg: #05060A;
+  --surface-bg: #10131C;
+  --card-bg: #171A27;
+  --scrollbar-thumb: rgba(129, 140, 248, 0.28);
+  --scrollbar-thumb-hover: rgba(129, 140, 248, 0.55);
+}
+
+body {
+  background-color: var(--canvas-bg);
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Custom Slim Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Crisp SaaS Animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stagger-1 { animation-delay: 0.04s; }
+.stagger-2 { animation-delay: 0.08s; }
+.stagger-3 { animation-delay: 0.12s; }
+.stagger-4 { animation-delay: 0.16s; }
+.stagger-5 { animation-delay: 0.20s; }
+
+.animate-modal {
+  animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drawer {
+  animation: drawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Sidebar icon tooltip on desktop */
+.sidebar-tooltip {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-6px);
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-btn:hover .sidebar-tooltip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Smooth card lift */
+.tool-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease;
+}
+.tool-card:hover {
+  transform: translateY(-3px);
+}

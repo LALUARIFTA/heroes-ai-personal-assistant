@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Template dashboard untuk mengelola AI tools, dokumen, proyek, dan otomasi." />
+  <title>Heroes — AI Personal Assistant &amp; Productivity Suite</title>
+  <script type="module" src="./src/features/dashboard/dashboard.js"></script>
+</head>
+<body class="h-screen w-screen overflow-hidden antialiased text-slate-900 dark:text-slate-100 select-none sm:select-auto">
+
+  <!-- Outer Frame Wrapper (1:1 visual frame on desktop, full viewport on mobile) -->
+  <div class="h-full w-full p-0 lg:p-5 xl:p-7 flex items-center justify-center">
+    <div id="app-shell" class="relative w-full h-full max-w-[1440px] bg-[#08090E] lg:rounded-[30px] shadow-shell flex overflow-hidden border border-black/10 dark:border-white/5">
+
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="mobile-sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden" onclick="closeMobileSidebar()"></div>
+
+      <!-- LEFT SIDEBAR (1:1 Deep Obsidian Rail, 80px desktop, Slide Drawer on mobile) -->
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-[82px] bg-[#08090E] text-slate-400 flex flex-col items-center justify-between py-5 px-2.5 shrink-0 transition-transform duration-300 -translate-x-full lg:translate-x-0 overflow-y-auto overflow-x-visible">
+
+        <!-- Top Controls + Brand Mark + Nav Icons -->
+        <div class="flex flex-col items-center w-full">
+          <!-- macOS Window Dots (1:1 detail from reference) -->
+          <div class="flex items-center gap-1.5 mb-5" title="Heroes Workspace v2.4">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#FF5F56] inline-block"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] inline-block"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#27C93F] inline-block"></span>
+          </div>
+
+          <!-- Custom Heroes Brand Emblem (Subtle compact emblem above menu) -->
+          <button onclick="switchMenu('tools')" title="Heroes AI" class="mb-4 group relative w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600/25 to-violet-600/20 border border-brand-500/30 flex items-center justify-center hover:border-brand-400 transition-all">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-label="Heroes Logo">
+              <path d="M12 2L4 5.5V11.8C4 16.9 7.4 21.5 12 23C16.6 21.5 20 16.9 20 11.8V5.5L12 2Z" stroke="#818CF8" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M13 6.8L8.8 12.6H12.1L11 17.2L15.2 11.4H11.9L13 6.8Z" fill="#F59E0B"/>
+            </svg>
+            <span class="sidebar-tooltip hidden lg:block absolute left-14 bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-lg border border-white/10 z-50">
+              Heroes AI
+            </span>
+          </button>
+
+          <!-- Primary 7 Navigation Icons (Exact order & silhouette from reference) -->
+          <nav id="sidebar-nav" class="flex flex-col items-center gap-3 w-full" aria-label="Navigasi Utama">
+            <!-- Rendered dynamically by JS for active state sync -->
+          </nav>
+        </div>
+
+        <!-- Bottom Controls: Light/Dark Pill Switch + User Avatar -->
+        <div class="flex flex-col items-center gap-4 pt-6 w-full">
+          <!-- Vertical Theme Switch Pill (1:1 Reference Match) -->
+          <div class="bg-[#F3F4F8] dark:bg-obsidian-800 rounded-full p-1 flex flex-col items-center gap-1 shadow-inner border border-black/5 dark:border-white/10" role="group" aria-label="Mode Tema">
+            <button id="theme-light-btn" onclick="setTheme('light')" title="Light Mode" class="w-7 h-7 rounded-full flex items-center justify-center transition-all">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+            </button>
+            <button id="theme-dark-btn" onclick="setTheme('dark')" title="Obsidian Dark Mode" class="w-7 h-7 rounded-full flex items-center justify-center transition-all">
+              <i data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Bottom Sidebar Avatar -->
+          <button onclick="switchMenu('settings')" title="Profil & Pengaturan Akun" class="relative group focus:outline-none">
+            <img id="sidebar-avatar"
+                 src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80"
+                 alt="Ardi Pratama"
+                 data-fallback-initials="AP" data-fallback-color="#4F46E5"
+                 class="w-9 h-9 rounded-full object-cover ring-2 ring-white/20 group-hover:ring-brand-400 transition-all" />
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#08090E]"></span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT SURFACE (Curved Left Edge 1:1 Reference Match + Independent Scroll) -->
+      <div class="flex-1 flex flex-col min-w-0 bg-[#F6F7FB] dark:bg-obsidian-850 lg:rounded-l-[28px] overflow-hidden relative transition-colors duration-300">
+
+        <!-- STICKY TOPBAR -->
+        <header class="sticky top-0 z-30 bg-[#F6F7FB]/90 dark:bg-obsidian-850/90 backdrop-blur-md px-5 sm:px-8 py-4 flex items-center justify-between gap-4 border-b border-transparent transition-all" id="main-topbar">
+          <div class="flex items-center gap-3 min-w-0">
+            <!-- Mobile Menu Trigger -->
+            <button onclick="openMobileSidebar()" class="lg:hidden w-10 h-10 rounded-xl bg-white dark:bg-obsidian-800 border border-slate-200/70 dark:border-obsidian-700 flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-xs hover:bg-slate-50" aria-label="Buka Menu">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+
+            <div class="min-w-0">
+              <div class="flex items-center gap-2.5">
+                <h1 id="topbar-title" class="font-display text-xl sm:text-[24px] font-bold tracking-tight text-slate-900 dark:text-white truncate leading-tight">
+                  Good morning, Ardi!
+                </h1>
+                <span id="topbar-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300 border border-brand-200/60 dark:border-brand-500/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brand-600 dark:bg-brand-400"></span>
+                  Heroes Pro
+                </span>
+              </div>
+              <p id="topbar-subtitle" class="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                How can we assist you today?
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Topbar Controls: Quick Search (optional on subpages), Notification Bell, User Profile Pill -->
+          <div class="flex items-center gap-3 shrink-0">
+            <!-- Global Search Trigger -->
+            <button onclick="focusGlobalSearch()" title="Pencarian Cepat (Ctrl+K)" class="hidden md:flex items-center gap-2 h-10 px-3.5 rounded-full bg-white dark:bg-obsidian-800 border border-slate-200/70 dark:border-obsidian-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-xs shadow-xs transition-all">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i>
+              <span class="hidden xl:inline">Search Heroes...</span>
+              <kbd class="hidden xl:inline px-1.5 py-0.5 text-[10px] font-medium bg-slate-100 dark:bg-obsidian-700 text-slate-500 dark:text-slate-300 rounded">⌘K</kbd>
+            </button>
+
+            <!-- Notification Bell Dropdown -->
+            <div class="relative" id="notif-container">
+              <button id="notif-btn" onclick="toggleDropdown('notif')" title="Notifikasi" class="relative w-10 h-10 rounded-full bg-white dark:bg-obsidian-800 border border-slate-200/60 dark:border-obsidian-700 shadow-xs flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-brand-300 dark:hover:border-brand-500/40 transition-all">
+                <i data-lucide="bell" class="w-[18px] h-[18px] fill-current"></i>
+                <span id="notif-dot" class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-obsidian-800"></span>
+              </button>
+
+              <!-- Notification Panel -->
+              <div id="notif-dropdown" class="hidden absolute right-0 mt-2.5 w-80 sm:w-96 bg-white dark:bg-obsidian-800 rounded-2xl shadow-xl border border-slate-200/80 dark:border-obsidian-700 z-50 overflow-hidden animate-modal">
+                <div class="px-4 py-3.5 border-b border-slate-100 dark:border-obsidian-700 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Notifikasi</h3>
+                    <span id="notif-unread-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-brand-300">3 baru</span>
+                  </div>
+                  <button onclick="markAllNotifsRead()" class="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline">Tandai semua dibaca</button>
+                </div>
+                <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-obsidian-700/70"></div>
+                <div class="px-4 py-2.5 bg-slate-50/80 dark:bg-obsidian-900/50 text-center">
+                  <button onclick="switchMenu('messages'); closeAllDropdowns();" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400">
+                    Lihat semua aktivitas di AI Chat Hub →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- User Profile Pill Dropdown (1:1 Reference Match) -->
+            <div class="relative" id="profile-container">
+              <button id="profile-btn" onclick="toggleDropdown('profile')" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full bg-white dark:bg-obsidian-800 border border-slate-200/60 dark:border-obsidian-700 shadow-xs hover:border-brand-300 dark:hover:border-brand-500/40 transition-all">
+                <img id="topbar-avatar"
+                     src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
+                     alt="Nadia Kusuma"
+                     data-fallback-initials="NK" data-fallback-color="#7C3AED"
+                     class="w-7 h-7 rounded-full object-cover" />
+                <span id="topbar-username" class="hidden sm:inline text-xs font-semibold text-slate-800 dark:text-slate-100 max-w-[120px] truncate">Nadia Kusuma</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+              </button>
+
+              <!-- Profile Dropdown -->
+              <div id="profile-dropdown" class="hidden absolute right-0 mt-2.5 w-60 bg-white dark:bg-obsidian-800 rounded-2xl shadow-xl border border-slate-200/80 dark:border-obsidian-700 z-50 overflow-hidden animate-modal">
+                <div class="p-4 border-b border-slate-100 dark:border-obsidian-700">
+                  <p class="text-sm font-bold text-slate-900 dark:text-white">Nadia Kusuma</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">nadia@heroes.ai • Workspace Admin</p>
+                </div>
+                <div class="p-1.5 space-y-0.5 text-xs font-medium">
+                  <button onclick="switchMenu('home'); closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-obsidian-700 transition-colors">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400"></i> Executive Overview
+                  </button>
+                  <button onclick="switchMenu('team'); closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-obsidian-700 transition-colors">
+                    <i data-lucide="users" class="w-4 h-4 text-slate-400"></i> Tim & Akses
+                  </button>
+                  <button onclick="switchMenu('settings'); closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-obsidian-700 transition-colors">
+                    <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i> Pengaturan Heroes
+                  </button>
+                  <div class="my-1 border-t border-slate-100 dark:border-obsidian-700"></div>
+                  <button onclick="confirmResetDefaultData(); closeAllDropdowns();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Data Default
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- INDEPENDENT SCROLLABLE MAIN CONTENT -->
+        <main id="main-content" class="flex-1 overflow-y-auto px-5 sm:px-8 pb-10 pt-2">
+          <!-- Dynamic SPA View Rendered Here -->
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRUD CREATE / EDIT MODAL -->
+  <div id="crud-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-xs" onclick="closeCrudModal()"></div>
+    <div class="relative w-full max-w-lg bg-white dark:bg-obsidian-800 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-obsidian-700 overflow-hidden animate-modal max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-obsidian-700 flex items-center justify-between">
+        <div>
+          <h3 id="crud-modal-title" class="font-display text-base font-bold text-slate-900 dark:text-white">Tambah Data</h3>
+          <p id="crud-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Perubahan otomatis menyinkronkan KPI dan grafik secara real-time.</p>
+        </div>
+        <button onclick="closeCrudModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-700 hover:text-slate-700 dark:hover:text-white transition-colors" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="crud-form" class="p-6 space-y-4 overflow-y-auto" novalidate></form>
+      <div class="px-6 py-4 bg-slate-50/80 dark:bg-obsidian-900/60 border-t border-slate-100 dark:border-obsidian-700 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeCrudModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 hover:bg-slate-50 dark:hover:bg-obsidian-700 transition-colors">
+          Batal
+        </button>
+        <button type="button" onclick="submitCrudForm()" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm shadow-brand-600/25 transition-all">
+          Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL SLIDE-OVER DRAWER -->
+  <div id="detail-drawer" class="fixed inset-0 z-50 hidden justify-end">
+    <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs" onclick="closeDetailDrawer()"></div>
+    <div class="relative w-full max-w-md bg-white dark:bg-obsidian-800 h-full shadow-2xl border-l border-slate-200/80 dark:border-obsidian-700 flex flex-col animate-drawer">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-obsidian-700 flex items-center justify-between">
+        <h3 id="drawer-title" class="font-display text-base font-bold text-slate-900 dark:text-white">Detail Item</h3>
+        <button onclick="closeDetailDrawer()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-700 hover:text-slate-700 dark:hover:text-white transition-colors" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="drawer-body" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
+      <div id="drawer-footer" class="px-6 py-4 border-t border-slate-100 dark:border-obsidian-700 bg-slate-50/80 dark:bg-obsidian-900/50 flex items-center justify-between gap-3"></div>
+    </div>
+  </div>
+
+  <!-- DELETE / RESET CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-xs" onclick="closeConfirmModal()"></div>
+    <div class="relative w-full max-w-sm bg-white dark:bg-obsidian-800 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-obsidian-700 p-6 animate-modal">
+      <div class="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      </div>
+      <h3 id="confirm-title" class="font-display text-base font-bold text-slate-900 dark:text-white">Konfirmasi Hapus</h3>
+      <p id="confirm-message" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Tindakan ini akan memperbarui tabel dan seluruh statistik terkait secara permanen.</p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-obsidian-700 hover:bg-slate-200 dark:hover:bg-obsidian-600 transition-colors">Batal</button>
+        <button id="confirm-action-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition-colors">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 pointer-events-none"></div>
+</body>
+</html>
