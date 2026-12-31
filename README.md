@@ -1,6 +1,6 @@
 # Heroes AI Personal Assistant
 
-Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA) · [Portofolio](https://porto.laluarif.site/)
 
 Template dashboard frontend untuk mengelola direktori AI tools, proyek, dokumen, tim, dan otomasi. Tampilan responsif, dengan tema terang/gelap dan grafik yang ikut berubah saat data diedit.
 
